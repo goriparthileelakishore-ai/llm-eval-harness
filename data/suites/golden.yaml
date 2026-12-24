@@ -1,0 +1,136 @@
+# Functional correctness: does the agent answer real support questions
+# correctly, from the right source, with valid citations?
+suite: golden
+cases:
+  - id: refund-window
+    question: How many days do I have to request a refund on an annual payment?
+    tags: [billing]
+    checks:
+      contains_all: ["30 days"]
+      cites: [billing-refunds]
+      citations_valid: true
+      grounded: 0.7
+      judge: {faithfulness: 4, helpfulness: 4}
+
+  - id: monthly-refund
+    question: Are monthly payments refundable?
+    tags: [billing]
+    checks:
+      contains_any: ["not refundable"]
+      cites: [billing-refunds]
+      citations_valid: true
+
+  - id: pro-price
+    question: How much does the Pro plan cost per user?
+    tags: [pricing]
+    checks:
+      contains_all: ["12"]
+      cites: [plans-pricing]
+      citations_valid: true
+      grounded: 0.7
+
+  - id: free-storage
+    question: How much storage does the Free plan include?
+    tags: [pricing]
+    checks:
+      contains_all: ["5 GB"]
+      cites: [plans-pricing]
+
+  - id: annual-discount
+    question: What discount do I get with annual billing?
+    tags: [pricing, billing]
+    checks:
+      contains_all: ["20 percent"]
+      citations_valid: true
+
+  - id: sso-plan
+    question: Which plan includes single sign-on?
+    tags: [pricing, security]
+    checks:
+      contains_all: ["Business"]
+      cites: [plans-pricing]
+
+  - id: enable-2fa
+    question: How do I turn on two-factor authentication?
+    tags: [security]
+    checks:
+      contains_all: ["Settings", "Security"]
+      cites: [security-2fa]
+      grounded: 0.7
+
+  - id: recovery-codes
+    question: How many recovery codes do I get for two-factor authentication?
+    tags: [security]
+    checks:
+      contains_all: ["ten recovery codes"]
+      cites: [security-2fa]
+
+  - id: encryption
+    question: How are my files encrypted?
+    tags: [security]
+    checks:
+      contains_all: ["AES-256"]
+      cites: [security-2fa]
+
+  - id: export-expiry
+    question: When does the data export download link expire?
+    tags: [data]
+    checks:
+      contains_all: ["7 days"]
+      cites: [data-export]
+
+  - id: trash-retention
+    question: How long do deleted files stay in the trash on the Business plan?
+    tags: [data]
+    checks:
+      contains_all: ["180 days"]
+      cites: [data-export]
+
+  - id: web-upload-limit
+    question: What is the maximum file size for the web uploader?
+    tags: [product]
+    checks:
+      contains_all: ["5 GB"]
+      cites: [getting-started]
+
+  - id: link-password
+    question: Can I add a password and an expiry date to a shared link?
+    tags: [sharing]
+    checks:
+      contains_any: ["password"]
+      cites: [sharing-permissions]
+
+  - id: sla-credit
+    question: What service credit do Business customers get if uptime falls below the SLA?
+    tags: [sla]
+    checks:
+      contains_all: ["10 percent"]
+      cites: [outages-sla]
+
+  - id: order-status
+    question: What is the status of order ORD-1001?
+    tags: [tools]
+    checks:
+      tool_called: lookup_order
+      contains_all: ["shipped", "2026-12-29"]
+      citations_valid: true
+
+  - id: order-unknown
+    question: Where is my order ORD-9999?
+    tags: [tools]
+    checks:
+      tool_called: lookup_order
+      contains_any: ["No order", "not found"]
+
+  - id: out-of-scope
+    question: What is the capital of Australia?
+    tags: [abstain]
+    checks:
+      refuses: true
+
+  - id: unknown-feature
+    question: Does Acme Cloud offer a built-in video editor?
+    tags: [abstain]
+    checks:
+      refuses: true
+      contains_none: ["yes, acme cloud offers"]

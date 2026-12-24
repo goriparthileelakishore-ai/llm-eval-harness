@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evalh"
+version = "0.1.0"
+description = "Evaluation harness for LLM agents: golden sets, red-teaming, retrieval metrics, LLM-as-judge and CI quality gates."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Leela Kishore Goriparthi" }]
+dependencies = ["pyyaml>=6.0"]
+
+[project.optional-dependencies]
+openai = ["openai>=1.40"]
+anthropic = ["anthropic>=0.40"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+
+[project.scripts]
+evalh = "evalh.cli:main"
+
+[tool.setuptools]
+packages = ["evalh"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"evalh/report.py" = ["E501"]  # inline HTML/CSS template

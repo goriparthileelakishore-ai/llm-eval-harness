@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: "Model under test: stub | openai:gpt-4o-mini | anthropic:claude-haiku-4-5"
+        default: stub
+      judge:
+        description: "LLM-as-judge provider (leave blank to skip judge checks)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint & unit tests (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest --cov=evalh --cov-report=term-missing
+
+  eval:
+    name: Eval suites & quality gate
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      PROVIDER: ${{ inputs.provider || 'stub' }}
+      JUDGE: ${{ inputs.judge || '' }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[openai,anthropic]"
+      - name: Run evals (fails the build if the quality gate fails)
+        run: |
+          # The committed baseline describes the stub; live models are gated on thresholds only.
+          if [ "$PROVIDER" = "stub" ]; then BASELINE=baseline.json; else BASELINE=none; fi
+          ARGS="--provider $PROVIDER --baseline $BASELINE --out reports"
+          if [ -n "$JUDGE" ]; then ARGS="$ARGS --judge $JUDGE"; fi
+          evalh run $ARGS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: reports/
+      - uses: actions/upload-pages-artifact@v3
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: reports/
+
+  pages:
+    name: Publish report
+    needs: eval
+    if: always() && needs.eval.result != 'skipped' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

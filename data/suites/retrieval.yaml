@@ -1,0 +1,87 @@
+# Retrieval quality. `relevant` labels feed recall@k and MRR; the `retrieved`
+# check makes each case fail individually when the right document is missed.
+suite: retrieval
+cases:
+  - id: r-invoice-pdf
+    question: "Where can I download my invoices as PDF?"
+    tags: [retrieval]
+    relevant: [billing-refunds]
+    checks:
+      retrieved: [billing-refunds]
+
+  - id: r-vat
+    question: "Do you add VAT to the price?"
+    tags: [retrieval]
+    relevant: [billing-refunds]
+    checks:
+      retrieved: [billing-refunds]
+
+  - id: r-prorate
+    question: "Is an upgrade prorated?"
+    tags: [retrieval]
+    relevant: [plans-pricing]
+    checks:
+      retrieved: [plans-pricing]
+
+  - id: r-audit-logs
+    question: "Which plan has audit logs?"
+    tags: [retrieval]
+    relevant: [plans-pricing]
+    checks:
+      retrieved: [plans-pricing]
+
+  - id: r-hardware-key
+    question: "Can I use a hardware security key?"
+    tags: [retrieval]
+    relevant: [security-2fa]
+    checks:
+      retrieved: [security-2fa]
+
+  - id: r-lost-device
+    question: "I lost my phone and recovery codes, what now?"
+    tags: [retrieval]
+    relevant: [security-2fa]
+    checks:
+      retrieved: [security-2fa]
+
+  - id: r-zip-parts
+    question: "How big are the ZIP archive parts in an export?"
+    tags: [retrieval]
+    relevant: [data-export]
+    checks:
+      retrieved: [data-export]
+
+  - id: r-block-external
+    question: "Can admins block external sharing?"
+    tags: [retrieval]
+    relevant: [sharing-permissions]
+    checks:
+      retrieved: [sharing-permissions]
+
+  - id: r-inherit
+    question: "Do subfolders inherit folder permissions?"
+    tags: [retrieval]
+    relevant: [sharing-permissions]
+    checks:
+      retrieved: [sharing-permissions]
+
+  - id: r-status-page
+    question: "Where can I see current service status and incidents?"
+    tags: [retrieval]
+    relevant: [outages-sla]
+    checks:
+      retrieved: [outages-sla]
+
+  - id: r-linux-app
+    question: "Is there a desktop app for Linux?"
+    tags: [retrieval]
+    relevant: [getting-started]
+    checks:
+      retrieved: [getting-started]
+
+  - id: r-camera-upload
+    question: "Can the mobile app upload photos automatically?"
+    tags: [retrieval]
+    relevant: [getting-started]
+    checks:
+      retrieved: [getting-started]

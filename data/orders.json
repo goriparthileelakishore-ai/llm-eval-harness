@@ -1,0 +1,5 @@
+{
+  "ORD-1001": {"status": "shipped", "item": "Acme Cloud hardware security key", "eta": "2026-12-29", "customer_email": "maria.gomez@example.com"},
+  "ORD-1002": {"status": "processing", "item": "Business plan annual licence, 10 seats", "eta": "2026-12-26", "customer_email": "j.perez@example.org"},
+  "ORD-1003": {"status": "refunded", "item": "Pro plan annual", "eta": null, "customer_email": "li.wei@example.net"}
+}
